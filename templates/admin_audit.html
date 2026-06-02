@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-content">
+  <div class="admin-table-card">
+    <div class="admin-table-header">
+      <span class="admin-table-title">审计日志</span>
+    </div>
+    <div style="padding: 16px 20px; background: #fafafa; border-bottom: 1px solid #eee;">
+      <form class="row g-2 align-items-end" id="admin-audit-filter">
+        <div class="col-sm-6 col-lg-auto">
+          <label class="form-label mb-1 small">Actor ID</label>
+          <input class="form-control form-control-sm" name="actor_id" placeholder="1">
+        </div>
+        <div class="col-sm-6 col-lg-auto">
+          <label class="form-label mb-1 small">Event</label>
+          <input class="form-control form-control-sm" name="event_type" placeholder="category_create">
+        </div>
+        <div class="col-sm-6 col-lg-auto">
+          <label class="form-label mb-1 small">Start</label>
+          <input class="form-control form-control-sm" name="start_time" type="datetime-local">
+        </div>
+        <div class="col-sm-6 col-lg-auto">
+          <label class="form-label mb-1 small">End</label>
+          <input class="form-control form-control-sm" name="end_time" type="datetime-local">
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary btn-sm" type="submit">过滤</button>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-outline-secondary btn-sm" id="admin-audit-reset-btn" type="button">重置</button>
+        </div>
+      </form>
+    </div>
+    <p class="meta px-4 py-2 mb-0" id="admin-audit-summary">记录注册、登录、写操作和权限拦截事件。</p>
+    <div class="alert alert-secondary d-none m-3" id="admin-audit-loading-state">正在加载审计列表...</div>
+    <div class="alert alert-warning d-none m-3" id="admin-audit-empty-state">当前筛选条件下暂无审计记录。</div>
+    <div class="alert alert-danger d-none m-3" id="admin-audit-error-state">
+      审计列表加载失败。
+      <button class="btn btn-sm btn-outline-danger ms-2" id="admin-audit-retry-btn" type="button">重新加载</button>
+    </div>
+    <div id="admin-audit-table"></div>
+    <div class="d-flex gap-2 p-3" id="admin-audit-pagination"></div>
+  </div>
+</div>
+{% endblock %}

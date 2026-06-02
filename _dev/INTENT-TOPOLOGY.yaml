@@ -1,0 +1,195 @@
+intent_rules:
+  add_service:
+    description: 新增服务类或业务逻辑
+    auto_impact_patterns:
+    - routers/**
+    - app/main.*
+    - tests/integration/**
+  add_persistent_field:
+    description: 新增持久化字段或 schema 变更
+    auto_impact_patterns:
+    - db/migrations/**
+    - models/**
+    - schemas/**
+    - tests/guardrails/**
+  add_event_flow:
+    description: 新增事件发布 / 订阅流程
+    auto_impact_patterns:
+    - subscribers/**
+  add_ui_status_flow:
+    description: 新增 UI 状态或视图流程
+    auto_impact_patterns:
+    - store/**
+    - components/**
+    - pages/**
+  add_ops_script:
+    description: 新增或重构运维脚本、恢复流程、演练文档
+    auto_impact_patterns:
+    - scripts/backup_ops
+    - scripts/performance_ops
+    - docs/recovery_ops
+    - docs/performance_ops
+    - tests/activate/p2_u1_backup
+    - tests/guardrails/p2_u1_backup
+    - tests/activate/p2_u2_performance
+    - tests/guardrails/p2_u2_performance
+  add_performance_ops:
+    description: 新增性能压测、本地部署与性能采样资产
+    auto_impact_patterns:
+    - scripts/performance_ops
+    - docs/performance_ops
+    - tests/activate/p2_u2_performance
+    - tests/guardrails/p2_u2_performance
+  add_admin_workflow:
+    description: 新增后台管理页面工作流闭环
+    auto_impact_patterns:
+    - templates/admin_workflow
+    - static/js/admin_workflow
+    - app/admin_workflow
+    - tests/activate/p3_u1_admin
+    - tests/guardrails/p3_u1_admin
+anchor_mapping:
+  routers/**:
+    files:
+    - app/api/public.py
+    - app/api/user.py
+    - app/api/admin.py
+    - app/pages.py
+  app/main.*:
+    files:
+    - app/__init__.py
+    - run.py
+  tests/integration/**:
+    files:
+    - tests/activate/test_p0_u1_activation.py
+  db/migrations/**:
+    files:
+    - db/mysql_schema.sql
+  models/**:
+    files:
+    - app/models/entities.py
+    - app/models/__init__.py
+  schemas/**:
+    files:
+    - app/schemas/api.py
+  tests/guardrails/**:
+    files:
+    - tests/guardrails/test_p0_u1_guardrails.py
+  events/**:
+    files:
+    - app/services/audit_service.py
+  subscribers/**:
+    files:
+    - app/middleware/request_context.py
+  app/event_bus.*:
+    files:
+    - app/services/audit_service.py
+  store/**:
+    files:
+    - static/js/store.js
+  components/**:
+    files:
+    - templates/base.html
+  pages/**:
+    files:
+    - templates/index.html
+    - templates/article_detail.html
+    - templates/login.html
+    - templates/register.html
+    - templates/publish_article.html
+    - templates/personal_center.html
+    - templates/change_password.html
+    - templates/admin_index.html
+    - templates/admin_article.html
+    - templates/admin_user.html
+    - templates/admin_category.html
+    - templates/admin_comment.html
+    - templates/admin_audit.html
+  scripts/**:
+    files:
+    - scripts/backup.sh
+    - scripts/restore.sh
+    - scripts/backup_runtime.py
+    - scripts/restore_runtime.py
+    - scripts/load_test_runtime.py
+    - scripts/perf_report_runtime.py
+    - scripts/browser_perf_snippet.js
+    - scripts/windows_dev_setup.ps1
+    - scripts/windows_dev_start.ps1
+    - scripts/windows_dev_test.ps1
+  scripts/backup_ops:
+    files:
+    - scripts/backup.sh
+    - scripts/backup_runtime.py
+    - scripts/restore.sh
+    - scripts/restore_runtime.py
+  scripts/performance_ops:
+    files:
+    - scripts/load_test_runtime.py
+    - scripts/perf_report_runtime.py
+    - scripts/browser_perf_snippet.js
+    - scripts/windows_dev_setup.ps1
+    - scripts/windows_dev_start.ps1
+    - scripts/windows_dev_test.ps1
+  docs/**:
+    files:
+    - docs/recovery_drill_log.md
+    - docs/performance_test_report.md
+    - docs/windows_local_deployment.md
+  docs/recovery_ops:
+    files:
+    - docs/recovery_drill_log.md
+  docs/performance_ops:
+    files:
+    - docs/performance_test_report.md
+    - docs/windows_local_deployment.md
+  tests/activate/p2_u1_backup:
+    files:
+    - tests/activate/test_p2_u1_backup_activation.py
+  tests/guardrails/p2_u1_backup:
+    files:
+    - tests/guardrails/test_p2_u1_backup_guardrails.py
+  tests/activate/p2_u2_performance:
+    files:
+    - tests/activate/test_p2_u2_performance_activation.py
+  tests/guardrails/p2_u2_performance:
+    files:
+    - tests/guardrails/test_p2_u2_performance_guardrails.py
+  templates/admin_workflow:
+    files:
+    - templates/admin_article.html
+    - templates/admin_user.html
+    - templates/admin_category.html
+    - templates/admin_comment.html
+    - templates/admin_audit.html
+  static/js/admin_workflow:
+    files:
+    - static/js/app.js
+  app/admin_workflow:
+    files:
+    - app/api/admin.py
+    - app/services/admin_service.py
+  tests/activate/p3_u1_admin:
+    files:
+    - tests/activate/test_p3_u1_admin_activation.py
+  tests/guardrails/p3_u1_admin:
+    files:
+    - tests/guardrails/test_p3_u1_admin_guardrails.py
+high_risk_pairs:
+- when_touch: app/models/entities.py
+  also_check:
+  - app/services/auth_service.py
+  - db/mysql_schema.sql
+- when_touch: app/api/admin.py
+  also_check:
+  - templates/admin_index.html
+  - static/js/app.js
+- when_touch: scripts/backup_runtime.py
+  also_check:
+  - scripts/backup.sh
+  - docs/recovery_drill_log.md
+- when_touch: app/middleware/request_context.py
+  also_check:
+  - scripts/perf_report_runtime.py
+  - docs/performance_test_report.md
+last_sync: '2026-04-03T07:41:15Z'

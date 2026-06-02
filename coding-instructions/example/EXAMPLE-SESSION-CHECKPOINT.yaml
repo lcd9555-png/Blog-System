@@ -1,0 +1,153 @@
+---
+# SESSION-CHECKPOINT 示例
+# 用途：快速恢复上一 Session 的上下文，确保基线完好
+# 存储位置：_dev/SESSION-CHECKPOINT.yaml
+---
+
+schema_version: 1
+
+# 上一 Session 终态快照（新 Session 启动时首先读取）
+last_session:
+  date: "2026-03-26 16:30"
+  session_id: "sess-p0-u5-20260326"
+  
+  # 冻结文件完整性检查
+  frozen_files_intact: true
+  frozen_files_hash: "a1b2c3d4e5"  # git hash 验证
+  
+  # 基线测试状态
+  guardrail_baseline:
+    total_tests: 22
+    passed: 22
+    failed: 0
+    status: "✅ all-green"
+  
+  # 上一单元的快照
+  last_frozen_unit: "P0-U5"
+  last_frozen_time: "2026-03-26 16:00"
+  
+  # 热数据大小检查
+  dev_state_size_kb: 14.3
+  dev_state_size_ok: true  # < 30KB
+  
+  # 冷数据迁移确认
+  cold_data_migration_status: "complete"  # in-progress | complete
+  frozen_archive_files: 5  # Px-FROZEN-SUMMARY 数量
+  history_log_entries: 42  # JSONL 总记录数
+
+---
+
+# 新 Session 6 步启动预检清单
+# 按顺序执行，任何检查失败则停止
+quick_start_checklist:
+  step_0_intent_declaration: "⏸️ 等待用户意图声明（新会话首步）"
+  
+  step_0_5_checkpoint_read: "✅ 读取本文件 last_session 部分"
+  
+  step_1_dev_state_read:
+    instruction: "读 _dev/DEV-STATE.yaml"
+    expected_phase: "P0"
+    expected_unit: "P0-U5"
+    frozen_count: 5
+    
+  step_2_frozen_declaration:
+    instruction: "声明冻结承诺：P0-U1 ~ P0-U5 本 Session 不修改"
+    allow_modification_count: 0
+    
+  step_3_build_manifest_read:
+    instruction: "阅读 _dev/BUILD-MANIFEST.md"
+    interfaces_frozen: 34
+    
+  step_4_instructions_read:
+    instruction: "阅读 .github/instructions/*.instructions.md"
+    modules_count: 3
+    
+  step_5_guardrail_test:
+    command: "pytest tests/guardrails/ -q"
+    expected_result: "all-green"
+    required_pass: true
+
+---
+
+# 红旗停止条件（任何一个触发则停止，等待人工指令）
+red_flags:
+  - condition: "DEV-STATE.yaml > 30KB"
+    severity: "CRITICAL"
+    action: "冷热分离失败，停止"
+    
+  - condition: "frozen_files_intact = false"
+    severity: "CRITICAL"
+    action: "冻结文件被修改，停止"
+    
+  - condition: "guardrail_baseline.failed > 0"
+    severity: "CRITICAL"
+    action: "基线测试失败，停止"
+    
+  - condition: "pytest 护栏测试失败"
+    severity: "CRITICAL"
+    action: "架构约束被违反，停止"
+    
+  - condition: "last_session.frozen_files_hash 不匹配"
+    severity: "WARNING"
+    action: "冻结文件可能改动，请确认"
+
+---
+
+# 会话累积日志（用于审计，每个 Session 追加）
+session_history:
+  - session_id: "sess-p0-u1-20260320"
+    date: "2026-03-20 10:30"
+    unit: "P0-U1"
+    status: "frozen"
+    checkpoint_ok: true
+    
+  - session_id: "sess-p0-u2-20260321"
+    date: "2026-03-21 14:15"
+    unit: "P0-U2"
+    status: "frozen"
+    checkpoint_ok: true
+    
+  - session_id: "sess-p0-u3-20260322"
+    date: "2026-03-22 11:45"
+    unit: "P0-U3"
+    status: "frozen"
+    checkpoint_ok: true
+    
+  - session_id: "sess-p0-u4-20260324"
+    date: "2026-03-24 09:20"
+    unit: "P0-U4"
+    status: "frozen"
+    checkpoint_ok: true
+    
+  - session_id: "sess-p0-u5-20260326"
+    date: "2026-03-26 16:00"
+    unit: "P0-U5"
+    status: "frozen"
+    checkpoint_ok: true
+
+---
+
+# 常见恢复问题 & 快速解决
+troubleshooting:
+  q1:
+    question: "DEV-STATE.yaml 读不到最新的 last_frozen_summary？"
+    answer: |
+      检查 SESSION-CHECKPOINT.yaml 的 last_session.last_frozen_unit
+      是否与 DEV-STATE.yaml 的 current_unit 一致。
+      若不一致，新 Session 已开始，用 DEV-STATE.yaml 为准。
+      
+  q2:
+    question: "护栏测试失败，无法进行开发？"
+    answer: |
+      1. 运行 pytest tests/guardrails/shared/test_dev_state_health.py -v
+      2. 查看失败原因（通常是冷热分离未执行）
+      3. 确认 current_phase 是否推进到 Px+1
+      4. 若无，联系上一 Session 管理员验证冻结
+      
+  q3:
+    question: "SESSION-CHECKPOINT.yaml 本身坏了怎么办？"
+    answer: |
+      SESSION-CHECKPOINT 是读操作，不影响开发。
+      1. 可以直接删除，重建一个新的
+      2. 从 git history 恢复
+      3. 手工填充 last_session（以 BUILD-MANIFEST 为参考）

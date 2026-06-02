@@ -1,0 +1,76 @@
+# DEV-STATE-SCHEMA.yaml
+# 生成时间: 2026-04-03
+# 用途: DEV-STATE.yaml 的字段白名单与黑名单；护栏测试后台使用
+# 完整字段说明 → coding-instructions/EXAMPLE-DEV-STATE-SCHEMA.yaml
+schema_version: 1
+last_updated: "2026-04-03"
+
+required_current_state_fields:
+  - phase
+  - unit
+  - unit_status
+  - last_updated
+  - updated_by
+
+allowed_generated_files:
+  - "_dev/DEV-STATE.yaml"
+  - "_dev/DEV-STATE-SCHEMA.yaml"
+  - "_dev/SESSION-CHECKPOINT.yaml"
+  - "_dev/BUILD-MANIFEST.md"
+  - "_dev/INTENT-TOPOLOGY.yaml"
+  - "_dev/.session-counter"
+  - "_dev/PLACEHOLDER-LEDGER.yaml"
+  - "_dev/OP-LOG.yaml"
+  - "_dev/RESUME-PROTOCOL.md"
+  - "_dev/共识编号表.md"
+  - "_dev/功能覆盖盘点表.md"
+  - "_dev/phases/**"
+  - "_dev/FROZEN-ARCHIVE/**"
+
+# ── 热数据限制 ─────────────────────────────────────────────────────────────
+hot_data:
+  max_size_kb: 30
+  target_size_kb: 15
+
+# ── 允许的根级键 ───────────────────────────────────────────────────────────
+allowed_root_keys:
+  - schema_version       # int
+  - current_state        # dict
+  - phases               # dict, keys P0-P4
+  - last_frozen_summary  # scalar, max 200 chars
+  - frozen_files         # list[str], file paths only
+
+# ── 禁止的根级键（冷数据 → 迁移到 FROZEN-ARCHIVE/）────────────────────────
+prohibited_keys:
+  - completed_units   # → FROZEN-ARCHIVE/Px-FROZEN-SUMMARY.md
+  - test_history      # → HISTORY/test-execution-log.jsonl
+  - sessions          # → HISTORY/session-execution-log.jsonl
+  - execution_log     # → HISTORY/
+  - issues            # → HISTORY/issues-backlog.md
+  - wiring_log        # → HISTORY/wiring-verification.md
+  - feature_coverage  # 无脚本维护，scaffold 历史残留，已删除
+  - project_progress  # 无脚本维护，永远不准确，已删除
+  - current_session   # 会话元数据由 SESSION-CHECKPOINT 管理，DEV-STATE 不存此块
+
+# ── 枚举约束 ──────────────────────────────────────────────────────────────
+field_constraints:
+  current_phase:
+    type: enum
+    allowed_values: [P0, P1, P2, P3, P4]
+  phases.status:
+    type: enum
+    allowed_values: [not-started, in-progress, gated, complete]
+  phases.units.status:
+    type: enum
+    allowed_values: [not-started, spec, path, test, impl, wired, frozen]
+
+# ── 护栏测试映射 ──────────────────────────────────────────────────────────
+validation_rules:
+  - test: test_dev_state_must_be_under_30kb
+    check: "file_size < 30KB"
+  - test: test_dev_state_has_no_prohibited_keys
+    check: "no prohibited_keys present"
+  - test: test_current_phase_is_valid_enum
+    check: "current_phase in [P0..P4]"
+  - test: test_frozen_files_is_list_of_strings
+    check: "frozen_files entries are plain strings"

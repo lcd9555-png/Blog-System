@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local app state
+instance/
+*.db
+*.db.bak
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+.test-tmp/
+pytest-cache-files*/
+
+# Packaging/build output
+*.egg-info/
+build/
+dist/
+
+# Local editor/assistant metadata
+.claude/
+

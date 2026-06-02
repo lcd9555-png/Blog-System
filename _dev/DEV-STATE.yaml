@@ -1,0 +1,210 @@
+schema_version: 1
+current_state:
+  phase: P5
+  unit: P5-U3
+  unit_status: frozen
+  last_updated: '2026-04-03T11:00:00Z'
+  updated_by: Claude Opus 4.6
+last_frozen_summary: P5-U3 评论审核机制完成 — P5 阶段全部完成 — 2026-04-03
+phases:
+  P0:
+    status: in-progress
+    units:
+      P0-U1:
+        name: 基础架构与认证
+        status: complete
+        frozen: true
+        files: []
+        frozen_files: []
+    forbidden: []
+  P1:
+    status: in-progress
+    units:
+      P1-U1:
+        status: complete
+        name: 前后台页面增强
+        frozen: true
+  P2:
+    status: complete
+    units:
+      P2-U1:
+        status: complete
+        name: 备份恢复可执行化
+        frozen: true
+      P2-U2:
+        status: complete
+        name: 性能采集与压测资产
+        frozen: true
+  P3:
+    status: complete
+    units:
+      P3-U1:
+        name: 后台管理工作流闭环
+        status: complete
+        frozen: true
+  P4:
+    status: complete
+    units:
+      P4-U1:
+        status: complete
+        name: 点赞功能
+        frozen: true
+      P4-U2:
+        status: complete
+        name: 收藏功能
+        frozen: true
+      P4-U3:
+        status: complete
+        name: 首页改版
+        frozen: true
+  P5:
+    status: complete
+    units:
+      P5-U1:
+        status: complete
+        name: 头像上传功能
+        frozen: true
+      P5-U2:
+        status: complete
+        name: 个人中心改版
+        frozen: true
+      P5-U3:
+        status: complete
+        name: 评论审核机制
+        frozen: true
+      P5-U4:
+        status: complete
+        name: 后台管理改版
+        frozen: true
+frozen_files:
+- run.py
+- app/__init__.py
+- app/config.py
+- app/extensions.py
+- app/models/entities.py
+- app/services/auth_service.py
+- app/services/blog_service.py
+- app/services/admin_service.py
+- app/services/audit_service.py
+- app/api/public.py
+- app/api/user.py
+- app/api/admin.py
+- app/pages.py
+- templates/base.html
+- static/js/app.js
+- db/mysql_schema.sql
+- scripts/backup.sh
+- scripts/restore.sh
+- tests/guardrails/test_p0_u1_guardrails.py
+- tests/activate/test_p0_u1_activation.py
+- _dev/BUILD-MANIFEST.md
+- templates/index.html
+- templates/article_detail.html
+- templates/admin_index.html
+- templates/admin_article.html
+- templates/admin_user.html
+- templates/admin_category.html
+- templates/admin_comment.html
+- templates/admin_audit.html
+- static/css/site.css
+- tests/guardrails/test_p1_u1_ui_guardrails.py
+- tests/activate/test_p1_u1_ui_activation.py
+- _dev/phases/P1/specs/P1-U1-frontend-polish.ui-spec.md
+- _dev/phases/P1/specs/P1-U1-frontend-polish.spec.md
+- _dev/phases/P1/PATH-CARD-P1-U1.md
+- coding-instructions/scripts/state-update.py
+- coding-instructions/scripts/prompt-gen.py
+- scripts/backup_runtime.py
+- scripts/restore_runtime.py
+- docs/recovery_drill_log.md
+- tests/guardrails/test_p2_u1_backup_guardrails.py
+- tests/activate/test_p2_u1_backup_activation.py
+- _dev/phases/P2/specs/P2-U1-backup-recovery.spec.md
+- _dev/phases/P2/PATH-CARD-P2-U1.md
+- _dev/功能覆盖盘点表.md
+- _dev/INTENT-TOPOLOGY.yaml
+- _dev/DEV-STATE-SCHEMA.yaml
+- _dev/PLACEHOLDER-LEDGER.yaml
+- _dev/phases/P2/PATH-CARD-P2-U2.md
+- _dev/phases/P2/specs/P2-U2-performance-assets.spec.md
+- _dev/鍔熻兘瑕嗙洊鐩樼偣琛?md
+- app/middleware/request_context.py
+- coding-instructions/scripts/_stdio.py
+- coding-instructions/scripts/build-manifest-append.py
+- coding-instructions/scripts/coverage-check.py
+- coding-instructions/scripts/freeze-check.py
+- coding-instructions/scripts/intent-query.py
+- coding-instructions/scripts/obs-check.py
+- coding-instructions/scripts/pre-freeze-sync.py
+- coding-instructions/scripts/protocol-guard.py
+- coding-instructions/scripts/scan-placeholders.py
+- coding-instructions/scripts/session-end.py
+- coding-instructions/scripts/session-start.py
+- coding-instructions/scripts/spec-check.py
+- coding-instructions/scripts/sync-intent-topology.py
+- coding-instructions/scripts/sync-path-card.py
+- coding-instructions/scripts/sync-placeholders.py
+- docs/performance_test_report.md
+- docs/windows_local_deployment.md
+- scripts/browser_perf_snippet.js
+- scripts/load_test_runtime.py
+- scripts/perf_report_runtime.py
+- scripts/windows_dev_setup.ps1
+- scripts/windows_dev_start.ps1
+- scripts/windows_dev_test.ps1
+- tests/activate/test_p2_u2_performance_activation.py
+- tests/guardrails/test_p2_u2_performance_guardrails.py
+- _dev/phases/P3/PATH-CARD-P3-U1.md
+- _dev/phases/P3/specs/P3-U1-admin-workflow-closure.spec.md
+- _dev/phases/P3/specs/P3-U1-admin-workflow-closure.ui-spec.md
+- tests/activate/test_p3_u1_admin_activation.py
+- tests/guardrails/test_p3_u1_admin_guardrails.py
+- _dev/phases/P4/PATH-CARD-P4-U1.md
+- _dev/phases/P4/specs/P4-U1-like-feature.spec.md
+- _dev/phases/P4/specs/P4-U1-like-feature.ui-spec.md
+- tests/activate/test_p4_u1_like_activation.py
+- tests/guardrails/test_p4_u1_like_guardrails.py
+- app/models/entities.py
+- app/services/blog_service.py
+- app/api/public.py
+- static/css/site.css
+- static/js/app.js
+- static/js/store.js
+- _dev/phases/P4/PATH-CARD-P4-U2.md
+- _dev/phases/P4/specs/P4-U2-favorite-feature.spec.md
+- tests/activate/test_p4_u2_favorite_activation.py
+- tests/guardrails/test_p4_u2_favorite_guardrails.py
+- app/models/__init__.py
+- _dev/phases/P4/PATH-CARD-P4-U3.md
+- _dev/phases/P4/specs/P4-U3-homepage-redesign.spec.md
+- tests/activate/test_p4_u3_homepage_activation.py
+- tests/guardrails/test_p4_u3_homepage_guardrails.py
+- templates/index.html
+- _dev/phases/P5/PATH-CARD-P5-U1.md
+- _dev/phases/P5/specs/P5-U1-avatar-upload.spec.md
+- tests/activate/test_p5_u1_avatar_activation.py
+- tests/guardrails/test_p5_u1_avatar_guardrails.py
+- app/services/user_service.py
+- app/api/user.py
+- app/__init__.py
+- _dev/phases/P5/PATH-CARD-P5-U2.md
+- _dev/phases/P5/specs/P5-U2-profile-redesign.spec.md
+- tests/activate/test_p5_u2_profile_activation.py
+- tests/guardrails/test_p5_u2_profile_guardrails.py
+- templates/personal_center.html
+- _dev/phases/P5/PATH-CARD-P5-U4.md
+- _dev/phases/P5/specs/P5-U4-admin-redesign.spec.md
+- tests/activate/test_p5_u4_admin_activation.py
+- tests/guardrails/test_p5_u4_admin_guardrails.py
+- templates/admin_index.html
+- templates/admin_article.html
+- templates/admin_user.html
+- templates/admin_category.html
+- templates/admin_comment.html
+- templates/admin_audit.html
+- _dev/phases/P5/PATH-CARD-P5-U3.md
+- _dev/phases/P5/specs/P5-U3-comment-review.spec.md
+- tests/activate/test_p5_u3_review_activation.py
+- tests/guardrails/test_p5_u3_review_guardrails.py
+- app/services/review_service.py
+version_updated_at: '2026-04-03T11:00:00Z'

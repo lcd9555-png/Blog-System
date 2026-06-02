@@ -1,0 +1,19 @@
+[project]
+name = "blog-system"
+version = "0.1.0"
+description = "Simple blog system aligned with the project PRD/TRD."
+requires-python = ">=3.13"
+dependencies = [
+  "Flask>=3.0.0",
+  "Flask-SQLAlchemy>=3.1.0",
+  "SQLAlchemy>=2.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-p", "no:cacheprovider"]
+markers = [
+  "activate: activation/wiring proof tests (wired state)",
+  "guardrail: protocol compliance guardrail tests (impl state)",
+  "guardrails: guardrail tests (plural alias)",
+]

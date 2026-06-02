@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-content">
+  <h1 class="h4 mb-4">概览</h1>
+
+  <!-- 统计卡片 -->
+  <div class="admin-stats-grid" id="admin-stats-grid">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon users">👥</div>
+      <div class="admin-stat-info">
+        <div class="admin-stat-number" id="stat-users">-</div>
+        <div class="admin-stat-label">用户总数</div>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon articles">📝</div>
+      <div class="admin-stat-info">
+        <div class="admin-stat-number" id="stat-articles">-</div>
+        <div class="admin-stat-label">文章总数</div>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon comments">💬</div>
+      <div class="admin-stat-info">
+        <div class="admin-stat-number" id="stat-comments">-</div>
+        <div class="admin-stat-label">评论总数</div>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon categories">📁</div>
+      <div class="admin-stat-info">
+        <div class="admin-stat-number" id="stat-categories">-</div>
+        <div class="admin-stat-label">分类总数</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷入口 -->
+  <div class="admin-table-card">
+    <div class="admin-table-header">
+      <span class="admin-table-title">快捷入口</span>
+    </div>
+    <div style="padding: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+      <a class="admin-action-btn primary" href="/admin/articles">📝 文章管理</a>
+      <a class="admin-action-btn primary" href="/admin/users">👥 用户管理</a>
+      <a class="admin-action-btn primary" href="/admin/categories">📁 分类管理</a>
+      <a class="admin-action-btn primary" href="/admin/comments">💬 评论管理</a>
+      <a class="admin-action-btn primary" href="/admin/audits">📋 审计日志</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

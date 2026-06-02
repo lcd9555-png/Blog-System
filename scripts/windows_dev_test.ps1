@@ -1,0 +1,48 @@
+param(
+    [string]$PythonExe = "",
+    [switch]$DryRun
+)
+
+$ErrorActionPreference = "Stop"
+
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$VenvPython = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+$BasePythonFile = Join-Path $RepoRoot ".venv\base-python.txt"
+
+function Test-PythonModule {
+    param(
+        [string]$Executable,
+        [string]$ModuleName
+    )
+
+    if (-not $Executable -or -not (Test-Path $Executable)) {
+        return $false
+    }
+
+    & $Executable -c "import $ModuleName" *> $null
+    return $LASTEXITCODE -eq 0
+}
+
+if ((Test-Path $VenvPython) -and (Test-PythonModule -Executable $VenvPython -ModuleName "pytest")) {
+    $ResolvedPython = $VenvPython
+} elseif ($PythonExe) {
+    $ResolvedPython = $PythonExe
+} elseif (Test-Path $BasePythonFile) {
+    $ResolvedPython = (Get-Content $BasePythonFile -Raw).Trim()
+} else {
+    throw "Missing Python runtime. Run scripts/windows_dev_setup.ps1 first or pass -PythonExe."
+}
+
+if ($DryRun) {
+    Write-Output "DRY-RUN"
+    Write-Output "$ResolvedPython -m pytest -q"
+    return
+}
+
+Push-Location $RepoRoot
+try {
+    & $ResolvedPython -m pytest -q
+}
+finally {
+    Pop-Location
+}

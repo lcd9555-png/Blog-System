@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-3">
+  <button class="btn btn-outline-secondary btn-sm" onclick="history.back()">
+    ← 返回
+  </button>
+</div>
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">登录</h1>
+        <form id="login-form">
+          <div class="mb-3">
+            <label class="form-label">用户名</label>
+            <input class="form-control" name="username" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">密码</label>
+            <input class="form-control" name="password" type="password" required>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" id="remember-me" name="remember_me" type="checkbox">
+            <label class="form-check-label" for="remember-me">记住登录态</label>
+          </div>
+          <button class="btn btn-primary w-100" type="submit">登录</button>
+          <div class="text-center mt-3">
+            <span class="text-secondary">还没有账号？</span>
+            <a href="/register" class="text-primary">立即注册</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

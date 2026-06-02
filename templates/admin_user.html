@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-content">
+  <div class="admin-table-card">
+    <div class="admin-table-header">
+      <span class="admin-table-title">用户管理</span>
+      <form class="d-flex gap-2" id="admin-user-search">
+        <input class="form-control form-control-sm" name="keyword" placeholder="搜索用户名" style="width: 200px;">
+        <button class="btn btn-primary btn-sm" type="submit">搜索</button>
+      </form>
+    </div>
+    <p class="meta px-4 py-2 mb-0" id="admin-user-summary" style="background: #fafafa; border-bottom: 1px solid #eee;">支持查看注册时间、权限和禁用状态。</p>
+    <div class="alert alert-secondary d-none m-3" id="admin-user-loading-state">正在加载用户列表...</div>
+    <div class="alert alert-warning d-none m-3" id="admin-user-empty-state">当前筛选条件下暂无用户。</div>
+    <div class="alert alert-danger d-none m-3" id="admin-user-error-state">
+      用户列表加载失败。
+      <button class="btn btn-sm btn-outline-danger ms-2" id="admin-user-retry-btn" type="button">重新加载</button>
+    </div>
+    <div id="admin-user-table"></div>
+    <div class="d-flex gap-2 p-3" id="admin-user-pagination"></div>
+  </div>
+</div>
+{% endblock %}

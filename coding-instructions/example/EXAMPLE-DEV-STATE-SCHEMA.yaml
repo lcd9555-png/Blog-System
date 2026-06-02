@@ -1,0 +1,193 @@
+---
+# DEV-STATE Schema 定义
+# 用途：定义 DEV-STATE.yaml 允许的字段、类型、枚举值
+#       护栏测试通过此 Schema 检查冷热分离是否遵守
+# 版本：v2.2（冷热分离架构）
+---
+
+schema_version: 1
+last_updated: "2026-03-26"
+
+# ====================================================
+# 核心规则：热数据 vs 冷数据
+# ====================================================
+
+hot_data:
+  description: "DEV-STATE.yaml 中允许的、<30KB 目标范围内的数据"
+  max_size_kb: 30
+  target_size_kb: 15
+  content:
+    - "current_phase 与 current_unit"
+    - "当前阶段 phase_progress"
+    - "frozen_files 清单（仅文件路径，无历史）"
+    - "config 与 forbidden 列表"
+    - "last_frozen_summary（原子摘要，单行）"
+
+cold_data:
+  description: "必须迁移到 FROZEN-ARCHIVE 的历史数据"
+  location: "_dev/FROZEN-ARCHIVE/"
+  content:
+    - "completed_units（历史单元列表）→ Px-FROZEN-SUMMARY.md"
+    - "test_history（所有历史测试运行）→ HISTORY/test-execution-log.jsonl"
+    - "session logs（LLM Session 记录）→ HISTORY/session-execution-log.jsonl"
+    - "issues（已关闭 Issue）→ HISTORY/issues-backlog.md"
+    - "wiring verification（接线记录）→ HISTORY/wiring-verification.md"
+
+# ====================================================
+# 允许的根级键 (allowed_root_keys)
+# ====================================================
+
+allowed_root_keys:
+  - schema_version: "int，当前 = 1"
+  - current_phase: "enum [P0, P1, P2, P3, P4]"
+  - current_unit: "string，格式 'Px-Uy' 或 '{Px}-COMPLETE'"
+  - phases: "dict，键为 P0-P4"
+  - last_frozen_summary: "scalar，单行 max 200 字"
+  - frozen_files: "list[str]，仅包含文件路径"
+  - feature_coverage: "dict，新增 v2.2"
+
+# ====================================================
+# 禁止的根级键 (prohibited_keys) - 冷数据
+# ====================================================
+
+prohibited_keys:
+  - completed_units: "❌ 迁移到 FROZEN-ARCHIVE/Px-FROZEN-SUMMARY.md"
+  - test_history: "❌ 迁移到 HISTORY/test-execution-log.jsonl"
+  - sessions: "❌ 迁移到 HISTORY/session-execution-log.jsonl"
+  - execution_log: "❌ 拆分到 HISTORY/ 目录"
+  - issues: "❌ 迁移到 HISTORY/issues-backlog.md"
+  - wiring_log: "❌ 迁移到 HISTORY/wiring-verification.md"
+  - "guardrail_tests.test_history": "❌ 迁移到 HISTORY/"
+  - any_historical_data: "❌ 通用规则：无历史数据"
+
+# ====================================================
+# 字段类型定义
+# ====================================================
+
+field_types:
+  current_phase:
+    type: "enum"
+    allowed_values: [P0, P1, P2, P3, P4]
+    example: "P0"
+    required: true
+    mutable: true
+    update_trigger: "当阶段切换时（U4 流程）"
+
+  current_unit:
+    type: "string"
+    pattern: "^P[0-4]-(U[0-9]|COMPLETE)$"
+    example: "P0-U1"
+    required: true
+    mutable: true
+    update_trigger: "每个单元 SPEC/TEST/IMPL/FREEZE 时"
+
+  phases:
+    type: "dict"
+    keys: [P0, P1, P2, P3, P4]
+    value_type: "object"
+    required: true
+    subfields:
+      status:
+        type: "enum"
+        allowed_values: [not-started, in-progress, gated, complete]
+      units:
+        type: "dict"
+        subfields:
+          status:
+            type: "enum"
+            allowed_values: [not-started, spec, test, impl, complete]
+          frozen:
+            type: "bool"
+          files:
+            type: "list[str]"
+            description: "仅包含本单元的源文件路径"
+
+  last_frozen_summary:
+    type: "scalar"
+    max_length: 200
+    format: "原子摘要，例：'P0-U5 @ 20260326 23/23 tests'"
+    mutable: true
+    update_trigger: "FREEZE 完成时"
+
+  frozen_files:
+    type: "list[str]"
+    example:
+      - "src/models/schema.py"
+      - "src/models/db.py"
+    max_entries: 100
+    mutable: true
+    update_trigger: "FREEZE 时追加"
+
+  feature_coverage:
+    type: "dict"
+    subfields:
+      all_features_assigned:
+        type: "bool"
+        description: "所有功能点是否已分配到某 Phase"
+      unassigned_count:
+        type: "int"
+        min: 0
+
+# ====================================================
+# 验证规则（护栏测试执行）
+# ====================================================
+
+validation_rules:
+  rule_1:
+    name: "文件大小 < 30KB"
+    severity: "CRITICAL"
+    check: "file_size(DEV-STATE.yaml) < 30KB"
+    test_function: "test_dev_state_must_be_under_30kb"
+
+  rule_2:
+    name: "禁止字段完全不存在"
+    severity: "CRITICAL"
+    check: "no prohibited_keys in DEV-STATE.yaml"
+    test_function: "test_dev_state_has_no_prohibited_keys"
+
+  rule_3:
+    name: "允许字段与 Schema 一致"
+    severity: "HIGH"
+    check: "all root keys in allowed_root_keys"
+    test_function: "test_allowed_keys_match_schema"
+
+  rule_4:
+    name: "枚举值验证"
+    severity: "HIGH"
+    check: "current_phase in [P0, P1, P2, P3, P4]"
+    test_function: "test_current_phase_is_valid_enum"
+
+  rule_5:
+    name: "frozen_files 仅包含路径"
+    severity: "MEDIUM"
+    check: "frozen_files 每项为 str，不含复杂对象"
+    test_function: "test_frozen_files_is_list_of_strings"
+
+# ====================================================
+# Schema 变更流程
+# ====================================================
+
+change_management:
+  rule: "每次 Schema 变更必须通过 PR 宣布"
+  steps:
+    - "在 PR 描述中列出新增/移除的字段"
+    - "更新本文件"
+    - "更新对应护栏测试"
+    - "所有护栏测试必须 GREEN 后方可合并"
+
+  example_pr_template: |
+    ## Schema 变更 v2.2 → v2.3
+    
+    **新增字段**：
+    - `cold_data_location`（指向 FROZEN-ARCHIVE）
+    
+    **移除字段**：
+    - `completed_units`（冷数据迁移）
+    
+    **变更原因**：
+    冷热分离架构确保 DEV-STATE < 30KB
+    
+    **影响范围**：
+    - U3 Session 恢复（读取新字段）
+    - U4 门控流程（验证冷数据完整）
+    - 护栏测试（test_xyz 更新）

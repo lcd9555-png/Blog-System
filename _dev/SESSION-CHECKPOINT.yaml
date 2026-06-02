@@ -1,0 +1,35 @@
+version: '1.0'
+schema_purpose: 记录上一 Session 的终态，加速下一 Session 的 Resume 协议
+last_updated: '2026-04-03T08:09:57Z'
+update_trigger: session-end.py 自动生成
+last_session:
+  session_id: session-2026-04-03-007
+  started_at: (本次 Session 开始时间，手动填写)
+  ended_at: '2026-04-03T08:09:57Z'
+  phase: P4
+  unit: P4-U1
+  unit_status: not-started
+  events:
+  - 护栏测试全绿 29/29
+  - P2-U2 激活测试修复完成
+  frozen_files_intact: true
+  frozen_count: 82
+  guardrail_baseline:
+    test_file: tests/guardrails/
+    total_tests: 29
+    passed: 29
+    failed: 0
+    status: GREEN
+  next_action: 项目 V1.0 完成
+  next_unit_ready: false
+  conclusion: '🟡 P4-U1 状态: not-started，下一步: 项目 V1.0 完成'
+quick_start_checklist:
+  intent: 项目 V1.0 完成
+  read_dev_state: true
+  verify_frozen_intact: true
+  run_guardrails: true
+  read_build_manifest: true
+red_flags:
+- 任何 frozen 文件被修改
+- 护栏测试数量减少
+- DEV-STATE 超过 30KB

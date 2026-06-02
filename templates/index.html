@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- 简化 Hero Panel -->
+<section class="hero-compact" id="hero-panel">
+  <div class="hero-title">文章列表</div>
+  <div class="hero-search">
+    <form class="d-flex gap-2" id="article-search-form">
+      <input class="form-control" name="keyword" placeholder="搜索文章标题...">
+      <button class="btn btn-primary" type="submit">搜索</button>
+    </form>
+  </div>
+</section>
+
+<!-- 主布局：左侧分类 + 右侧内容 -->
+<div class="home-layout">
+  <!-- 左侧分类导航 -->
+  <nav class="category-nav">
+    <div class="category-nav-list" id="category-nav-list">
+      <!-- JS 动态渲染 -->
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="main-content">
+    <p class="meta mb-3" id="article-summary">正在加载文章列表...</p>
+
+    <!-- 加载状态 -->
+    <div class="article-loading-state card shadow-sm mb-3" id="article-loading-state">
+      <div class="card-body">
+        <div class="skeleton-line w-75 mb-3"></div>
+        <div class="skeleton-line w-100 mb-2"></div>
+        <div class="skeleton-line w-50"></div>
+      </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="alert alert-warning d-none" id="article-empty-state">暂无文章，试试切换分类或稍后再来。</div>
+
+    <!-- 错误状态 -->
+    <div class="alert alert-danger d-none" id="article-error-state">
+      页面数据加载失败。
+      <button class="btn btn-sm btn-outline-danger ms-2" id="article-retry-btn" type="button">重新加载</button>
+    </div>
+
+    <!-- 文章列表 -->
+    <div id="article-list"></div>
+
+    <!-- 分页 -->
+    <div class="d-flex gap-2 mt-3" id="article-pagination"></div>
+  </main>
+</div>
+
+<!-- 兼容旧版分类列表（隐藏） -->
+<div class="d-none">
+  <div class="list-group list-group-flush" id="category-list"></div>
+  <a href="/" id="clear-category-filter"></a>
+</div>
+{% endblock %}
